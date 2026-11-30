@@ -21,7 +21,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any
+from typing import Any, ClassVar
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -81,7 +81,10 @@ class ModelElement(BaseModel):
     folder_id: str | None = Field(default=None, description="Id of the containing folder/view")
     properties: dict[str, Any] = Field(default_factory=dict, description="Formalism-specific attributes")
 
-    _KNOWN_VISIBILITY = frozenset(v.value for v in Visibility)
+    # ClassVar: Pydantic must not treat this as a private attribute
+    # (single-underscore class attributes otherwise become ModelPrivateAttr,
+    # which breaks the ``in`` membership test below).
+    _KNOWN_VISIBILITY: ClassVar[frozenset[str]] = frozenset(v.value for v in Visibility)
 
     @field_validator("type", "name")
     @classmethod

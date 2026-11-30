@@ -183,9 +183,13 @@ class ComparatorService:
         rel_matches = self._match_ids(base.relationships, other.relationships, match_by)
         folder_matches = self._match_ids(base.folders, other.folders, match_by)
 
+        # Map source element ids -> base element ids so that folder membership
+        # changes can be expressed in the id space of the merged (base) model.
+        element_id_map = {oid: bid for bid, oid in element_matches[0]}
+
         elements = self._diff_elements(base, other, element_matches)
         relationships = self._diff_relationships(base, other, rel_matches)
-        folders = self._diff_folders(base, other, folder_matches)
+        folders = self._diff_folders(base, other, folder_matches, element_id_map)
 
         totals = {
             "elements_added": len(elements.added),
@@ -273,10 +277,13 @@ class ComparatorService:
                 payload["kind"] = change_map["kind"].new
             if "description" in change_map:
                 payload["description"] = change_map["description"].new
-            ### [MTO / BugToSolve] payload["elements_added"] = mod.elements_added
-            ### [MTO / BugToSolve] payload["elements_removed"] = mod.elements_removed
+            # ids are already translated to the base id space by _diff_folders
+            payload["elements_added"] = list(mod.elements_added)
+            payload["elements_removed"] = list(mod.elements_removed)
             operations.append(Operation(
-                op="update_folder", target_id=mod.base_id, payload=payload
+                op="update_folder",
+                target_id=mod.base_id,
+                payload=payload
             ))
         if include_removals:
             for ref in diff.folders.removed:
@@ -286,11 +293,18 @@ class ComparatorService:
                 ))
 
         # --- elements ----------------------------------------------------- #
+        # Map each source element id to the first source folder that lists it,
+        # so a new element inherits its container even when its own
+        # ``folder_id`` field is empty and containment lives in the folder.
+        source_folder_of: dict[str, str] = {}
+        for src_folder in source.folders.values():
+            for eid in src_folder.element_ids:
+                source_folder_of.setdefault(eid, src_folder.id)
+
         for ref in diff.elements.added:
             element = source.elements[ref.id]
-            folder_id = element.folder_id
-            if folder_id is not None and folder_id not in base.folders \
-                    and folder_id not in {r.id for r in diff.folders.added}:
+            folder_id = element.folder_id or source_folder_of.get(element.id)
+            if folder_id is not None and folder_id not in base.folders and folder_id not in {r.id for r in diff.folders.added}:
                 folder_id = None  # the containing folder is not part of the plan
             operations.append(Operation(
                 op="add_element",
@@ -406,11 +420,27 @@ class ComparatorService:
             for key in ("name", "kind", "description"):
                 if key in payload:
                     setattr(folder, key, payload[key])
+            # Membership changes are expressed in base ids; keep the two
+            # representations of containment (folder.element_ids and
+            # element.folder_id) consistent.
             for eid in payload.get("elements_added", []):
-                if eid in model.elements and eid not in folder.element_ids:
+                element = model.elements.get(eid)
+                if element is None:
+                    continue  # genuinely new elements are placed by add_element
+                if eid not in folder.element_ids:
+                    for other_folder in model.folders.values():
+                        if other_folder is not folder and eid in other_folder.element_ids:
+                            other_folder.element_ids.remove(eid)
                     folder.element_ids.append(eid)
-            folder.element_ids = [eid for eid in folder.element_ids
-                                  if eid not in set(payload.get("elements_removed", []))]
+                element.folder_id = folder.id
+            removed_ids = set(payload.get("elements_removed", []))
+            if removed_ids:
+                folder.element_ids = [eid for eid in folder.element_ids
+                                      if eid not in removed_ids]
+                for eid in removed_ids:
+                    element = model.elements.get(eid)
+                    if element is not None and element.folder_id == folder.id:
+                        element.folder_id = None
         elif op == "remove_folder":
             folder = model.folders.pop(operation.target_id, None)
             if folder is None:
@@ -504,14 +534,19 @@ class ComparatorService:
         base_unmatched = [b for b in base if b not in other]
         other_unmatched = [o for o in other if o not in base]
         if match_by == "id_then_name":
-            # name pass over the remainder (case-insensitive exact name)
+            # name pass over the remainder (case-insensitive exact name).
+            # Entities without a ``name`` attribute (e.g. relationships) can
+            # only be matched by id, so they are skipped here.
             by_name: dict[str, list[str]] = {}
             for oid in other_unmatched:
-                by_name.setdefault(str(other[oid].name).lower(), []).append(oid)
+                key = _match_name(other[oid])
+                if key is not None:
+                    by_name.setdefault(key, []).append(oid)
             still_other: set[str] = set(other_unmatched)
             new_base_unmatched: list[str] = []
             for bid in base_unmatched:
-                candidates = by_name.get(str(base[bid].name).lower(), [])
+                key = _match_name(base[bid])
+                candidates = by_name.get(key, []) if key is not None else []
                 matched = next((oid for oid in candidates if oid in still_other), None)
                 if matched is not None:
                     matches.append((bid, matched))
@@ -519,15 +554,18 @@ class ComparatorService:
                 else:
                     new_base_unmatched.append(bid)
             return matches, set(new_base_unmatched), still_other
-        # match_by == "name": single name pass over everything
+        # match_by == "name": single name pass over everything.
         by_name = {}
         for oid in other:
-            by_name.setdefault(str(other[oid].name).lower(), []).append(oid)
+            key = _match_name(other[oid])
+            if key is not None:
+                by_name.setdefault(key, []).append(oid)
         matches = []
         base_unmatched_ids: set[str] = set()
         taken: set[str] = set()
         for bid in base:
-            candidates = by_name.get(str(base[bid].name).lower(), [])
+            key = _match_name(base[bid])
+            candidates = by_name.get(key, []) if key is not None else []
             matched = next((oid for oid in candidates if oid not in taken), None)
             if matched is not None:
                 matches.append((bid, matched))
@@ -638,8 +676,18 @@ class ComparatorService:
         base: Model,
         other: Model,
         matches: tuple[list[tuple[str, str]], set[str], set[str]],
+        element_id_map: dict[str, str] | None = None,
     ) -> EntitySection:
+        """Diff folders.
+
+        ``element_id_map`` maps source element ids to base element ids. Folder
+        membership is compared in the *base* id space so that name-matched
+        elements (different ids on each side) do not produce spurious added /
+        removed entries, and genuinely new elements are left to ``add_element``
+        (which places them via their own ``folder_id``).
+        """
         matches_list, base_unmatched, other_unmatched = matches
+        id_map = element_id_map or {}
         section = EntitySection()
         for bid in sorted(base_unmatched):
             section.removed.append(EntityRef(id=bid, name=base.folders[bid].name,
@@ -655,8 +703,11 @@ class ComparatorService:
                     changes[field] = FieldChange(field=field,
                                                  old=getattr(b, field),
                                                  new=getattr(o, field))
-            added = sorted(set(o.element_ids) - set(b.element_ids))
-            removed = sorted(set(b.element_ids) - set(o.element_ids))
+            # Translate the source membership into base ids (new elements are
+            # excluded: they have no base id and are handled by add_element).
+            other_membership = {id_map[eid] for eid in o.element_ids if eid in id_map}
+            added = sorted(other_membership - set(b.element_ids))
+            removed = sorted(set(b.element_ids) - other_membership)
             if changes or added or removed:
                 section.modified.append(FolderDiff(
                     base_id=bid, other_id=oid, name=o.name or b.name,
@@ -667,6 +718,20 @@ class ComparatorService:
 
 class _PlanSkip(Exception):
     """Internal: an operation cannot be applied (skipped with a warning)."""
+
+
+def _match_name(entity: Any) -> str | None:
+    """Return the lower-cased match name of ``entity``, or ``None``.
+
+    Elements and folders expose a ``name``; relationships do not, so they are
+    only ever matched by id. Returning ``None`` lets callers skip them in the
+    name pass instead of raising ``AttributeError``.
+    """
+    raw = getattr(entity, "name", None)
+    if raw is None:
+        return None
+    text = str(raw).strip().lower()
+    return text or None
 
 
 def _payload_value(change: FieldChange) -> Any:
