@@ -7,6 +7,7 @@ from ArcheoConverter.formalisms.sysml.mapper import (
 )
 from ArcheoConverter.formalisms.sysml.parser import SysmlHandler
 
+#: Public names exported by the SysML sub-package.
 __all__ = [
     "SysmlHandler",
     "DEFAULT_SYSML_ELEMENT_STEREOTYPES",

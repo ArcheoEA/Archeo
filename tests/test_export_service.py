@@ -16,6 +16,7 @@ from ArcheoConverter.services.importer import ImportService
 
 @pytest.fixture()
 def service() -> ExportService:
+    """An export service bound to the built-in conversion rules."""
     conversions = ConversionRuleRegistry()
     for rule in build_builtin_rules():
         conversions.register(rule)
@@ -25,11 +26,13 @@ def service() -> ExportService:
 
 @pytest.fixture()
 def importer() -> ImportService:
+    """An ImportService wired to the default formalism registry."""
     return ImportService(default_registry(), max_upload_bytes=10 * 1024 * 1024)
 
 
 @pytest.fixture()
 def model_32(importer, sample_32):
+    """The ArchiMate 3.2 sample as a canonical in-memory model."""
     repo = ModelRepository()
     result = importer.import_content(sample_32, repository=repo, model_id="m32")
     return repo.get(result.model_id)

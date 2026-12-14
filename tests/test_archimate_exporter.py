@@ -19,6 +19,7 @@ from ArcheoConverter.services.importer import ImportService
 
 @pytest.fixture()
 def importer() -> ImportService:
+    """An ImportService wired to the default formalism registry."""
     return ImportService(default_registry(), max_upload_bytes=10 * 1024 * 1024)
 
 
@@ -41,6 +42,7 @@ def model_40(importer, sample_40):
 
 
 def _local(tag) -> str:
+    """Local (namespace-free) name of an XML tag."""
     return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
 
 

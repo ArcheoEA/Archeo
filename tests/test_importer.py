@@ -19,6 +19,7 @@ from ArcheoConverter.core.models import Model, ModelElement, ModelRelationship
 
 @pytest.fixture()
 def importer() -> ImportService:
+    """An ImportService wired to the default formalism registry."""
     return ImportService(default_registry(), max_upload_bytes=1024 * 1024)
 
 

@@ -21,13 +21,16 @@ from starlette.responses import FileResponse
 from ArcheoConverter.api.deps import get_state
 from ArcheoConverter.application import AppState
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.ui")
 
+#: FastAPI router serving the static UI bundle (not in the OpenAPI schema).
 router = APIRouter(tags=["ui"])
 
 #: Directory of the static UI assets (inside the installed package).
 UI_DIR = Path(__file__).resolve().parent.parent.parent / "ui"
 
+#: Static asset extension -> HTTP Content-Type mapping.
 _MEDIA_TYPES = {
     ".html": "text/html; charset=utf-8",
     ".js": "application/javascript; charset=utf-8",

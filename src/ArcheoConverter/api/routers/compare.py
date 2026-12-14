@@ -21,10 +21,12 @@ from ArcheoConverter.api.deps import get_state
 from ArcheoConverter.application import AppState
 from ArcheoConverter.exceptions import ModelNotFoundError
 
+#: FastAPI router (prefix + tag grouping for the OpenAPI documentation).
 router = APIRouter(prefix="/api/v1/compare", tags=["compare"])
 
 
 def _detail_dict(model, state: AppState) -> dict:
+    """Return the model-detail payload (metadata + structured summary) of ``model``."""
     from ArcheoConverter.api.routers.models import _detail
 
     return _detail(model, state)

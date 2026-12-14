@@ -31,6 +31,7 @@ from ArcheoConverter.exceptions import ExportError
 from ArcheoConverter.formalisms.archimate import types as at
 from ArcheoConverter.formalisms.base import xml_local_name
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.archimate.exporter")
 
 #: Default namespace of the ArchiMate Model Exchange File Format.
@@ -68,6 +69,7 @@ class ArchiMateExporter:
     """Builds ArchiMate Model Exchange XML from in-memory models."""
 
     def __init__(self, namespace: str = DEFAULT_NAMESPACE) -> None:
+        """Create an exporter serialising into ``namespace`` (default: the Model Exchange namespace)."""
         self._namespace = namespace or DEFAULT_NAMESPACE
 
     # ------------------------------------------------------------------ #
@@ -206,6 +208,7 @@ class ArchiMateExporter:
         seen: set[str] = set()
 
         def walk(folder_id: str) -> None:
+            """Depth-first append of ``folder_id`` followed by its child folders."""
             if folder_id in seen or folder_id not in folder_ids:
                 return
             seen.add(folder_id)
@@ -257,6 +260,7 @@ class ArchiMateExporter:
                 placed.add(eid)
 
     def _folder_node(self, folder: Any) -> ET.Element:
+        """Build the XML node (identifiers + attributes) of one folder."""
         node = ET.Element(f"{{{self._namespace}}}folder")
         node.set(f"{{{XMI_NAMESPACE}}}id", folder.id)
         node.set("name", folder.name)

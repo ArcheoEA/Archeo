@@ -9,6 +9,7 @@ import pytest
 
 @pytest.fixture()
 def client_32(client, sample_32):
+    """A client with the ArchiMate 3.2 sample imported under id 'exp-32'."""
     response = client.post_multipart(
         "/api/v1/models",
         fields={"model_id": "exp-32"},

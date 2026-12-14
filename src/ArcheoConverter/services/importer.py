@@ -27,6 +27,7 @@ from ArcheoConverter.exceptions import ModelImportError
 from ArcheoConverter.formalisms.base import ParsedModel
 from ArcheoConverter.formalisms.registry import FormalismRegistry
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.importer")
 
 
@@ -48,6 +49,7 @@ class ImportService:
     """Imports model files into the in-memory repository."""
 
     def __init__(self, registry: FormalismRegistry, max_upload_bytes: int) -> None:
+        """Bind the import service to the formalism registry and the upload limit."""
         self._registry = registry
         self._max_upload_bytes = max_upload_bytes
 
@@ -194,6 +196,7 @@ def _ensure_unique_ids(model: Model) -> list[str]:
     taken: set[str] = set()
 
     def unique(raw: str) -> str:
+        """Return an id that is not yet taken (``-2``, ``-3``... suffixes on collision)."""
         candidate = raw
         suffix = 2
         while candidate in taken:
@@ -205,6 +208,7 @@ def _ensure_unique_ids(model: Model) -> list[str]:
     id_map: dict[str, str] = {}
 
     def dedupe(obj: Any, label: str) -> None:
+        """Rename one entity id when it collides, recording the old -> new mapping."""
         new_id = unique(obj.id)
         if new_id != obj.id:
             id_map[obj.id] = new_id

@@ -38,6 +38,7 @@ from ArcheoConverter.services.search import GraphPayload, SearchPage
 from ArcheoConverter.services.summarizer import ModelSummary
 from ArcheoConverter.application import AppState
 
+#: FastAPI router (prefix + tag grouping for the OpenAPI documentation).
 router = APIRouter(prefix="/api/v1/models", tags=["models"])
 
 
@@ -278,6 +279,7 @@ def _folder_tree(model: Model, folder_id: str | None) -> list[dict[str, Any]]:
         children_by_parent.setdefault(folder.parent_id, []).append(fid)
 
     def build(fid: str, visited: set[str]) -> dict[str, Any]:
+        """Recursively build one folder-tree node (cycle-guarded)."""
         folder = model.folders[fid]
         visited.add(fid)
         children = [

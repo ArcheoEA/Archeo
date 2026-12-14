@@ -7,6 +7,7 @@ from ArcheoConverter.formalisms.bpmn.mapper import (
 )
 from ArcheoConverter.formalisms.bpmn.parser import BpmnHandler
 
+#: Public names exported by the BPMN sub-package.
 __all__ = [
     "BpmnHandler",
     "DEFAULT_BPMN_ELEMENT_STEREOTYPES",

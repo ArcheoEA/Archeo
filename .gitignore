@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# AI Work Directories
+.continue/
+.matplotlib/
+.pipTMP/
+.pylibs/
+.Wheels/
+pytest*.txt
+spec_v2.txt
+types_diff.txt
+guides/*.py

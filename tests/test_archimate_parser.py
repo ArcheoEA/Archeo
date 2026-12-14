@@ -11,6 +11,7 @@ from ArcheoConverter.formalisms.registry import default_registry
 
 @pytest.fixture()
 def handler() -> ArchiMateHandler:
+    """A fresh ArchiMate handler under test."""
     return ArchiMateHandler()
 
 

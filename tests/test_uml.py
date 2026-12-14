@@ -15,6 +15,7 @@ from ArcheoConverter.formalisms.xmi import parse_xmi
 
 @pytest.fixture()
 def handler() -> UmlHandler:
+    """A fresh UML handler under test."""
     return UmlHandler()
 
 

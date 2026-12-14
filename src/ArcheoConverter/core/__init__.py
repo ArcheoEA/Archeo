@@ -12,6 +12,7 @@ from ArcheoConverter.core.models import (
 )
 from ArcheoConverter.core.repository import ModelRepository, ReportStore
 
+#: Public names exported by the core sub-package.
 __all__ = [
     "Formalism",
     "Model",

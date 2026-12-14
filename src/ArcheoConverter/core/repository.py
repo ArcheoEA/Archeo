@@ -24,6 +24,7 @@ from typing import Any
 from ArcheoConverter.core.models import Model
 from ArcheoConverter.exceptions import ModelAlreadyExistsError, ModelNotFoundError, ReportNotFoundError
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.repository")
 
 
@@ -58,6 +59,7 @@ class ModelRepository:
     """Thread-safe in-memory store of :class:`Model` instances."""
 
     def __init__(self) -> None:
+        """Initialise the empty model store and its transient-report companion."""
         self._models: dict[str, Model] = {}
         self._lock = threading.RLock()
         self.reports = ReportStore()
@@ -138,6 +140,7 @@ class ModelRepository:
     # Introspection
     # ------------------------------------------------------------------ #
     def __len__(self) -> int:
+        """Number of models currently loaded (thread-safe)."""
         with self._lock:
             return len(self._models)
 
@@ -162,6 +165,7 @@ class ModelRepository:
 
     @staticmethod
     def _by_formalism(models: list[Model]) -> dict[str, int]:
+        """Count loaded models per '<formalism>:<version>' key."""
         counts: dict[str, int] = {}
         for model in models:
             key = f"{model.metadata.formalism}:{model.metadata.version or '?'}"
@@ -173,6 +177,7 @@ class ReportStore:
     """Small in-memory store for transient reports (comparisons, plans)."""
 
     def __init__(self) -> None:
+        """Initialise the empty transient-report store."""
         self._items: dict[str, dict[str, Any]] = {}
         self._lock = threading.Lock()
 

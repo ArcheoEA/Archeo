@@ -22,6 +22,7 @@ from ArcheoConverter.config import LoggingConfig
 #: Root logger name shared by the whole application.
 ROOT_LOGGER_NAME = "archeoconverter"
 
+#: Log line layout: timestamp | level | logger name | message.
 _FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
 
 

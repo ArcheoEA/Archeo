@@ -28,6 +28,7 @@ class ASGIResponse:
     """One collected HTTP response."""
 
     def __init__(self, status: int, headers: list[tuple[bytes, bytes]], body: bytes) -> None:
+        """Wrap one collected ASGI response (status, headers, body)."""
         self.status = status
         self._headers = headers
         self.body = body
@@ -93,6 +94,7 @@ class ASGIClient:
     """Synchronous test client driving an ASGI app directly."""
 
     def __init__(self, app: Any) -> None:
+        """Bind the synchronous test client to an ASGI application."""
         self.app = app
 
     # ------------------------------------------------------------------ #
@@ -117,7 +119,11 @@ class ASGIClient:
         route_path, _, query_string = full_path.partition("?")
         scope = {
             "type": "http",
-            "asgi": {"version": "3.0", "spec_version": "2.3"},
+            # spec_version 2.4: modern ASGI servers (uvicorn, hypercorn)
+            # declare 2.4; Starlette's FileResponse then streams the body
+            # directly instead of polling receive() for an http.disconnect
+            # message (which this minimal client can only synthesise).
+            "asgi": {"version": "3.0", "spec_version": "2.4"},
             "http_version": "1.1",
             "method": method.upper(),
             "scheme": "http",
@@ -136,6 +142,7 @@ class ASGIClient:
         state = {"started": False, "status": 0, "headers": [], "body": b"", "done": False}
 
         async def receive() -> dict[str, Any]:
+            """ASGI ``receive`` callable: delivers the request body once, then http.disconnect."""
             if not state["body_sent"]:
                 state["body_sent"] = True
                 return {"type": "http.request", "body": body or b"", "more_body": False}
@@ -145,6 +152,7 @@ class ASGIClient:
             return {"type": "http.disconnect"}
 
         async def send(message: dict[str, Any]) -> None:
+            """ASGI ``send`` callable: collects the response start/body messages."""
             if message["type"] == "http.response.start":
                 state["started"] = True
                 state["status"] = message["status"]
@@ -157,6 +165,7 @@ class ASGIClient:
         state["body_sent"] = False
 
         async def run() -> None:
+            """Run the ASGI application to completion in a fresh event loop."""
             await self.app(scope, receive, send)
 
         asyncio.run(run())

@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 from ArcheoConverter.core.models import Model, ModelElement
 from ArcheoConverter.exceptions import GraphTooLargeError, ModelNotFoundError
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.search")
 
 
@@ -70,6 +71,7 @@ class SearchService:
     """Search & navigation over in-memory models."""
 
     def __init__(self, *, max_results: int = 500, max_depth: int = 5, max_nodes: int = 2000) -> None:
+        """Create the search service with its safety limits."""
         self._max_results = max_results
         self._max_depth = max_depth
         self._max_nodes = max_nodes
@@ -318,6 +320,7 @@ class SearchService:
         root: str | None,
         truncated: bool,
     ) -> GraphPayload:
+        """Build the GraphPayload (nodes sorted by name, edges filtered to the node set)."""
         nodes = [
             GraphNode(
                 id=eid,

@@ -33,6 +33,7 @@ from ArcheoConverter.formalisms.xmi import (
     parse_xmi,
 )
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.sysml.parser")
 
 #: SysML node types imported as elements (type name -> display name).
@@ -57,6 +58,7 @@ SYSML_CONNECTOR_TYPES = frozenset({
     "Dependency", "Composition", "Connector", "ownedEnd",
 })
 
+#: XMI type names treated as packages (they anchor folder creation).
 PACKAGE_TYPES = frozenset({"Package"})
 
 #: XMI namespace hint used for detection.
@@ -134,6 +136,7 @@ class SysmlHandler(FormalismHandler):
         folders: dict[str, dict[str, Any]] = {}
 
         def ensure_folder(node: XmiNode) -> dict[str, Any]:
+            """Get-or-create the folder representing the SysML package ``node``."""
             if node.node_id not in folders:
                 parent_id = package_ancestor(node, nodes_by_id, PACKAGE_TYPES)
                 folders[node.node_id] = {

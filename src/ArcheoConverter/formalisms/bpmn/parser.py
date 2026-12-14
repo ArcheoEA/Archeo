@@ -33,6 +33,7 @@ from ArcheoConverter.formalisms.base import (
     xml_local_name,
 )
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.bpmn.parser")
 
 #: Canonical BPMN element types (kebab-case) -> display name.
@@ -156,6 +157,7 @@ class BpmnHandler(FormalismHandler):
         folders: dict[str, dict[str, Any]] = {}
 
         def ensure_folder(folder_id: str, folder_name: str, kind: str) -> dict[str, Any]:
+            """Get-or-create a BPMN folder by id (idempotent)."""
             if folder_id not in folders:
                 folders[folder_id] = {
                     "id": folder_id,
@@ -169,6 +171,7 @@ class BpmnHandler(FormalismHandler):
             return folders[folder_id]
 
         def add_element(elem: Any, canonical: str, folder_id: str | None) -> None:
+            """Append one parsed element and register it in its folder."""
             element_id = attr_id(elem) or new_id("bpmn")
             element = {
                 "id": element_id,
@@ -185,6 +188,7 @@ class BpmnHandler(FormalismHandler):
                 folders[folder_id]["element_ids"].append(element_id)
 
         def add_flow(elem: Any, canonical: str, folder_id: str | None) -> None:
+            """Append one parsed relationship (sequence flow / message flow)."""
             source = elem.get("sourceRef", "")
             target = elem.get("targetRef", "")
             if not source or not target:

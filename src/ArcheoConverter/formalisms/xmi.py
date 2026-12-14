@@ -31,6 +31,7 @@ from typing import Any
 from ArcheoConverter.exceptions import ModelImportError
 from ArcheoConverter.formalisms.base import attr_id, xml_local_name
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.xmi")
 
 #: Attribute local names that never represent references to model elements.
@@ -93,6 +94,7 @@ def parse_xmi(content: bytes, *, context: str) -> tuple[list[XmiNode], list[str]
     order = 0
 
     def walk(elem: Any, parent_id: str | None) -> None:
+        """Depth-first walk collecting every id-carrying node in document order."""
         nonlocal order
         for child in elem:
             if not isinstance(child.tag, str):
@@ -152,6 +154,7 @@ def _node_type(elem: Any) -> str:
 
 
 def _namespace(tag: Any) -> str:
+    """Return the namespace URI of an XML tag ('' when unqualified)."""
     if not isinstance(tag, str) or not tag.startswith("{"):
         return ""
     return tag[1 : tag.index("}")]

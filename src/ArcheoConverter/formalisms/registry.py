@@ -29,6 +29,7 @@ from ArcheoConverter.formalisms.bpmn.parser import BpmnHandler
 from ArcheoConverter.formalisms.sysml.parser import SysmlHandler
 from ArcheoConverter.formalisms.uml.parser import UmlHandler
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.formalisms")
 
 
@@ -46,6 +47,7 @@ class FormalismInfo:
 
 @dataclass
 class _Entry:
+    """Internal registry entry: the handler plus its public info."""
     handler: FormalismHandler
     info: FormalismInfo = field(default_factory=lambda: FormalismInfo("", "", ""))
 
@@ -54,6 +56,7 @@ class FormalismRegistry:
     """Registry of formalism handlers keyed by ``(formalism, version)``."""
 
     def __init__(self) -> None:
+        """Initialise the empty ``(formalism, version) -> handler`` registry."""
         self._entries: dict[tuple[str, str], _Entry] = {}
 
     # ------------------------------------------------------------------ #

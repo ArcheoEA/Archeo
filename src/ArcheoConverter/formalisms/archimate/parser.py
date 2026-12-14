@@ -37,6 +37,7 @@ from ArcheoConverter.formalisms.base import (
     xml_local_name,
 )
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.archimate.parser")
 
 

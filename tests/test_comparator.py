@@ -62,6 +62,7 @@ def _model_b() -> Model:
 
 @pytest.fixture()
 def service() -> ComparatorService:
+    """A fresh comparator service under test."""
     return ComparatorService()
 
 

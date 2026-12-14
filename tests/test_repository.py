@@ -14,6 +14,7 @@ from ArcheoConverter.exceptions import (
 
 
 def _model(model_id: str, name: str = "m") -> Model:
+    """Build a small model with the given id."""
     return Model(
         metadata=ModelMetadata(model_id=model_id, name=name),
         elements={"a": ModelElement(id="a", name="A")},

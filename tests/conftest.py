@@ -73,6 +73,7 @@ def data_dir() -> Path:
 
 
 def _read(data_dir: Path, name: str) -> bytes:
+    """Read one sample model file as raw bytes."""
     return (data_dir / name).read_bytes()
 
 

@@ -16,6 +16,7 @@ from ArcheoConverter.formalisms.registry import default_registry
 
 @pytest.fixture()
 def handler() -> SysmlHandler:
+    """A fresh SysML handler under test."""
     return SysmlHandler()
 
 

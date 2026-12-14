@@ -23,6 +23,7 @@ class ArcheoConverterError(Exception):
     http_status: int = 500
 
     def __init__(self, message: str, *, details: list[str] | None = None) -> None:
+        """Store the message and normalise the optional human-readable detail lines."""
         super().__init__(message)
         self.message = message
         self.details: list[str] = list(details) if details else []

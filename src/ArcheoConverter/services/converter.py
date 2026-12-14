@@ -61,6 +61,7 @@ from ArcheoConverter.formalisms.uml.mapper import (
     DEFAULT_UML_RELATIONSHIP_MAP,
 )
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.converter")
 
 #: Fallback element type used by the ``stereotype`` policy.
@@ -127,6 +128,7 @@ class ConversionRuleRegistry:
     """Registry of :class:`ConversionRule` objects."""
 
     def __init__(self) -> None:
+        """Initialise the empty conversion-rule registry."""
         self._rules: dict[str, ConversionRule] = {}
 
     def register(self, rule: ConversionRule) -> None:
@@ -178,6 +180,7 @@ class ConversionService:
     """Applies conversion rules to in-memory models."""
 
     def __init__(self, registry: ConversionRuleRegistry) -> None:
+        """Bind the conversion service to a rule registry."""
         self._registry = registry
 
     # ------------------------------------------------------------------ #
@@ -292,6 +295,7 @@ class ConversionService:
         relationship_policy: str,
         rule: ConversionRule,
     ) -> ConversionOutcome:
+        """Run the conversion, optionally store the result, and wrap it as an outcome."""
         new_model, report = self._do_convert(
             model, target_formalism, target_version, name=name, model_id=model_id,
             element_policy=element_policy, relationship_policy=relationship_policy,
@@ -315,6 +319,7 @@ class ConversionService:
         relationship_policy: str,
         rule: ConversionRule,
     ) -> tuple[Model, ConversionReport]:
+        """Core conversion: apply one rule to a model and build the report."""
         source_formalism = model.metadata.formalism
         source_version = model.metadata.version or "?"
         started = time.perf_counter()
@@ -368,6 +373,7 @@ class ConversionService:
         policy: str,
         report: ConversionReport,
     ) -> dict[str, ModelElement]:
+        """Map every element type through the rule (fallback policy for unmapped types)."""
         elements: dict[str, ModelElement] = {}
         for element in model.elements.values():
             target_type = rule.element_map.get(element.type)
@@ -426,6 +432,7 @@ class ConversionService:
         policy: str,
         report: ConversionReport,
     ) -> dict[str, ModelRelationship]:
+        """Map every relationship; drop those whose endpoints were removed."""
         relationships: dict[str, ModelRelationship] = {}
         for rel in model.relationships.values():
             # Endpoints of dropped elements make the relationship unusable.
@@ -470,6 +477,7 @@ class ConversionService:
         rule: ConversionRule,
         report: ConversionReport,
     ) -> dict[str, ModelFolder]:
+        """Re-key folders and prune their membership to the converted elements."""
         folders: dict[str, ModelFolder] = {}
         for folder in model.folders.values():
             kept_element_ids = [eid for eid in folder.element_ids if eid in elements]

@@ -14,6 +14,7 @@ from ArcheoConverter.api import schemas
 from ArcheoConverter.api.deps import get_state
 from ArcheoConverter.application import AppState
 
+#: FastAPI router (prefix + tag grouping for the OpenAPI documentation).
 router = APIRouter(prefix="/api/v1/convert", tags=["convert"])
 
 

@@ -15,6 +15,7 @@ from ArcheoConverter.formalisms.registry import default_registry
 
 @pytest.fixture()
 def handler() -> BpmnHandler:
+    """A fresh BPMN handler under test."""
     return BpmnHandler()
 
 

@@ -49,11 +49,13 @@ def _big_model() -> Model:
 
 @pytest.fixture()
 def service() -> SearchService:
+    """A search service with generous limits."""
     return SearchService(max_results=500, max_depth=5, max_nodes=100)
 
 
 @pytest.fixture()
 def model() -> Model:
+    """The hand-built 'big' model covering types/folders/relationships."""
     return _big_model()
 
 

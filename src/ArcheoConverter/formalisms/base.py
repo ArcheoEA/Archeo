@@ -24,6 +24,7 @@ from ArcheoConverter.exceptions import ModelImportError
 # Name conversion helpers (camelCase <-> kebab-case)
 # --------------------------------------------------------------------- #
 _CAMEL_TO_KEBAB_1 = re.compile(r"([A-Z]+)([A-Z][a-z])")
+#: Second camel-case pass: split at lower/digit -> Upper boundaries.
 _CAMEL_TO_KEBAB_2 = re.compile(r"([a-z0-9])([A-Z])")
 
 

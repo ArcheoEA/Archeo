@@ -14,6 +14,7 @@ from ArcheoConverter.services.summarizer import SummarizerService
 
 
 def _model() -> Model:
+    """A hand-built model with types, folders and one dangling relationship."""
     return Model(
         metadata=ModelMetadata(model_id="m1", name="Sample", formalism="archimate",
                                version="3.2", source_file="s.archimate"),

@@ -30,6 +30,7 @@ from ArcheoConverter.formalisms.archimate.exporter import (
 )
 from ArcheoConverter.services.converter import ConversionService
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.export")
 
 
@@ -65,6 +66,7 @@ class ExportService:
     """Computes selections and delegates XML serialization to the exporter."""
 
     def __init__(self, converter: ConversionService, namespace: str = "") -> None:
+        """Bind the export service to the conversion engine and the XML exporter."""
         self._converter = converter
         self._exporter = ArchiMateExporter(namespace=namespace)
 

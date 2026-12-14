@@ -7,6 +7,7 @@ from ArcheoConverter.formalisms.uml.mapper import (
 )
 from ArcheoConverter.formalisms.uml.parser import UmlHandler
 
+#: Public names exported by the UML sub-package.
 __all__ = [
     "UmlHandler",
     "DEFAULT_UML_ELEMENT_STEREOTYPES",

@@ -58,6 +58,7 @@ class RelationshipTypeInfo:
 # --------------------------------------------------------------------- #
 def _et(canonical: str, xml_name: str, display: str, perspective: str,
         abstract: bool = False, legacy: bool = False) -> ElementTypeInfo:
+    """Shorthand building one frozen :class:`ElementTypeInfo` catalog record."""
     return ElementTypeInfo(canonical, xml_name, display, perspective, abstract, legacy)
 
 
@@ -167,6 +168,7 @@ FOLDER_KINDS: tuple[str, ...] = (
 # Relationship types
 # --------------------------------------------------------------------- #
 def _rt(canonical: str, display: str) -> RelationshipTypeInfo:
+    """Shorthand building one frozen :class:`RelationshipTypeInfo` catalog record."""
     return RelationshipTypeInfo(canonical, canonical, display)
 
 

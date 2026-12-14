@@ -21,6 +21,7 @@ The whole engine is exposed through an OpenAPI-compatible HTTP API
 
 from __future__ import annotations
 
+#: Semantic version of the ArcheoConverter engine.
 __version__ = "1.0.0"
 
 from ArcheoConverter import (
@@ -40,6 +41,7 @@ from ArcheoConverter.core.models import (
 )
 from ArcheoConverter.core.repository import ModelRepository
 
+#: Public API re-exported by the package.
 __all__ = [
     "__version__",
     "Formalism",

@@ -22,6 +22,7 @@ from ArcheoConverter.core.models import Model
 from ArcheoConverter.formalisms.archimate.types import element_display, relationship_display
 from ArcheoConverter.services.comparator import ComparisonResult
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.summarizer")
 
 

@@ -29,8 +29,10 @@ from pydantic import BaseModel, Field
 from ArcheoConverter.core.models import Model, ModelElement, ModelFolder, ModelRelationship
 from ArcheoConverter.exceptions import ComparisonError
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.comparator")
 
+#: Accepted element-matching strategies (see the module docstring).
 MATCH_BY_OPTIONS = ("id", "name", "id_then_name")
 
 
@@ -142,6 +144,7 @@ class ComparatorService:
     """Compares models and builds/applies integration plans."""
 
     def __init__(self, default_match_by: str = "id_then_name") -> None:
+        """Create a comparator; ``default_match_by`` applies when a comparison does not override it."""
         if default_match_by not in MATCH_BY_OPTIONS:
             default_match_by = "id_then_name"
         self._default_match_by = default_match_by
@@ -577,6 +580,7 @@ class ComparatorService:
 
     @staticmethod
     def _element_changes(base_el: ModelElement, other_el: ModelElement) -> dict[str, FieldChange]:
+        """Field-level diff of two matched elements."""
         changes: dict[str, FieldChange] = {}
         if base_el.name != other_el.name:
             changes["name"] = FieldChange(field="name", old=base_el.name, new=other_el.name)
@@ -617,6 +621,7 @@ class ComparatorService:
         other: Model,
         matches: tuple[list[tuple[str, str]], set[str], set[str]],
     ) -> EntitySection:
+        """Split elements into added / removed / modified sections."""
         matches_list, base_unmatched, other_unmatched = matches
         section = EntitySection()
         for bid in sorted(base_unmatched):
@@ -637,6 +642,7 @@ class ComparatorService:
 
     @staticmethod
     def _rel_changes(base_rel: ModelRelationship, other_rel: ModelRelationship) -> dict[str, FieldChange]:
+        """Field-level diff of two matched relationships."""
         changes: dict[str, FieldChange] = {}
         for field in ("source", "target", "type", "aggregation"):
             base_value = getattr(base_rel, field)
@@ -651,10 +657,12 @@ class ComparatorService:
         other: Model,
         matches: tuple[list[tuple[str, str]], set[str], set[str]],
     ) -> EntitySection:
+        """Split relationships into added / removed / modified sections."""
         matches_list, base_unmatched, other_unmatched = matches
         section = EntitySection()
 
         def rel_label(rel: ModelRelationship) -> str:
+            """Human-readable label of a relationship ('source -type-> target')."""
             return f"{rel.source} -{rel.type}-> {rel.target}"
 
         for bid in sorted(base_unmatched):

@@ -42,6 +42,7 @@ from ArcheoConverter.services.importer import ImportService
 from ArcheoConverter.services.search import SearchService
 from ArcheoConverter.services.summarizer import SummarizerService
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.application")
 
 
@@ -119,6 +120,7 @@ def create_app(config: AppConfig | None = None, *, setup_app_logging: bool = Tru
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
+        """ASGI lifespan hook: log start-up before yielding, shutdown afterwards."""
         logger.info(
             "%s %s starting (formalisms: %s, conversions: %d)",
             config.app_name, config.version,
@@ -154,11 +156,13 @@ def create_app(config: AppConfig | None = None, *, setup_app_logging: bool = Tru
     # --- exception handling ------------------------------------------- #
     @app.exception_handler(ArcheoConverterError)
     async def domain_error_handler(_: Request, exc: ArcheoConverterError) -> JSONResponse:
+        """Translate a domain error into its JSON payload with its domain HTTP status."""
         logger.warning("domain error: %s (%s)", exc.message, exc.code)
         return JSONResponse(status_code=exc.http_status, content=exc.to_payload())
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
+        """Translate a request-validation error into a structured 422 payload."""
         return JSONResponse(
             status_code=422,
             content={

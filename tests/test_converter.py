@@ -18,11 +18,13 @@ from ArcheoConverter.services.importer import ImportService
 
 @pytest.fixture()
 def importer() -> ImportService:
+    """An ImportService wired to the default formalism registry."""
     return ImportService(default_registry(), max_upload_bytes=10 * 1024 * 1024)
 
 
 @pytest.fixture()
 def service() -> ConversionService:
+    """A conversion service bound to the built-in rules."""
     registry = ConversionRuleRegistry()
     for rule in build_builtin_rules():
         registry.register(rule)
@@ -31,6 +33,7 @@ def service() -> ConversionService:
 
 @pytest.fixture()
 def model_32(importer, sample_32):
+    """The ArchiMate 3.2 sample as a canonical in-memory model."""
     repo = ModelRepository()
     result = importer.import_content(sample_32, repository=repo, model_id="m32")
     return repo.get(result.model_id)
@@ -38,6 +41,7 @@ def model_32(importer, sample_32):
 
 @pytest.fixture()
 def model_40(importer, sample_40):
+    """The ArchiMate 4.0 sample as a canonical in-memory model."""
     repo = ModelRepository()
     result = importer.import_content(sample_40, repository=repo, model_id="m40")
     return repo.get(result.model_id)
@@ -45,6 +49,7 @@ def model_40(importer, sample_40):
 
 @pytest.fixture()
 def model_bpmn(importer, sample_bpmn):
+    """The BPMN sample as a canonical in-memory model."""
     repo = ModelRepository()
     result = importer.import_content(sample_bpmn, repository=repo, model_id="mbpmn")
     return repo.get(result.model_id)
@@ -90,6 +95,7 @@ def test_convert_40_to_32_maps_resource(service, model_40):
 
 
 def _archimate_32_types() -> set:
+    """The canonical type names of the ArchiMate 3.2 catalog."""
     from ArcheoConverter.formalisms.archimate import types as at
 
     return set(at.ELEMENT_TYPES_32)
@@ -211,6 +217,7 @@ def test_unmapped_element_policies(service, model_32):
 
 
 def _reg(rule: ConversionRule) -> ConversionRuleRegistry:
+    """Build a one-rule conversion registry."""
     registry = ConversionRuleRegistry()
     registry.register(rule)
     return registry

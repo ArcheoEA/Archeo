@@ -227,7 +227,11 @@ def test_graph_endpoints(client_with_32):
         "/api/v1/models/api-32/graph?from=bs1&depth=1")
     payload = response.json()
     node_ids = {n["id"] for n in payload["nodes"]}
-    assert node_ids == {"bs1", "ba1", "bp1", "as1"}
+    # In sample_32.archimate the relationships touching bs1 are r1
+    # (bs1 -> ba1, serving) and r3 (as1 -> bs1, realization): the 1-hop
+    # neighborhood of bs1 is therefore {bs1, ba1, as1}. (bp1 connects to
+    # br1 via r2 and to bo1 via r4 - it is NOT a neighbor of bs1.)
+    assert node_ids == {"bs1", "ba1", "as1"}
 
 
 def test_delete_model(client_with_32):

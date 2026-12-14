@@ -35,6 +35,7 @@ from ArcheoConverter.formalisms.xmi import (
     parse_xmi,
 )
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.uml.parser")
 
 #: UML node types imported as elements (type name -> display name).
@@ -146,6 +147,7 @@ class UmlHandler(FormalismHandler):
         folders: dict[str, dict[str, Any]] = {}
 
         def ensure_folder(node: XmiNode) -> dict[str, Any]:
+            """Get-or-create the folder representing the UML package ``node``."""
             if node.node_id not in folders:
                 parent_id = package_ancestor(node, nodes_by_id, PACKAGE_TYPES)
                 folders[node.node_id] = {

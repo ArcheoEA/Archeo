@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 
 from ArcheoConverter.exceptions import ConfigError
 
+#: Module logger (child of the 'archeoconverter' root logger).
 logger = logging.getLogger("archeoconverter.config")
 
 #: Environment variable that may point to an explicit configuration file.
