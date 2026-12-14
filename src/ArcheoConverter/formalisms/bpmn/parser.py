@@ -226,8 +226,10 @@ class BpmnHandler(FormalismHandler):
                         # Descend into the process with it as the current scope.
                         walk(child, process_folder_id)
                     elif canonical == "participant":
-                        add_element(child, canonical, "bpmn-folder-participants")
+                        # The folder must exist *before* the element is added
+                        # (add_element appends to folders[folder_id]).
                         ensure_folder("bpmn-folder-participants", "Participants", "other")
+                        add_element(child, canonical, "bpmn-folder-participants")
                     else:
                         add_element(child, canonical, current_process)
                         walk(child, current_process)

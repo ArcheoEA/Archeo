@@ -33,7 +33,8 @@ def two_models(client, sample_32):
                                           type="application-service")
     other.relationships["rel-new"] = ModelRelationship(
         id="rel-new", source="as1", target="new1", type="realization")
-    xml, _ = ArchiMateExporter().export(other, version="3.2")
+    export_result = ArchiMateExporter().export(other, version="3.2")
+    xml = export_result.xml
     response = client.post_multipart(
         "/api/v1/models",
         fields={"model_id": "cmp-other"},

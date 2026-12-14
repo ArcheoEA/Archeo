@@ -102,10 +102,18 @@ class SearchService:
         types_set = {t.lower() for t in types} if types else None
         stereo_set = set(stereotypes) if stereotypes else None
         tag_set = set(tags) if tags else None
+        # Folder membership is resolved through the folder tree (folder.
+        # element_ids, sub-folders included) *and* the element's own
+        # folder_id link, so models built either way search correctly.
+        folder_members: set[str] | None = None
+        if folder_id is not None:
+            folder_members = self._folder_element_ids(model, folder_id)
 
         scored: list[tuple[int, str, ModelElement]] = []
-        for element in model.elements.values():
-            if folder_id is not None and element.folder_id != folder_id:
+        for element_id, element in model.elements.items():
+            if folder_members is not None and (
+                element.folder_id != folder_id and element_id not in folder_members
+            ):
                 continue
             if types_set is not None and element.type.lower() not in types_set:
                 continue
@@ -189,7 +197,7 @@ class SearchService:
         depth = max(1, min(depth, self._max_depth))
         rel_filter = {t.lower() for t in relationship_types} if relationship_types else None
 
-        adjacency = self._adjacency(model, rel_filter)
+        adjacency = self._adjacency(model, rel_filter, direction)
 
         visited: set[str] = {element_id}
         frontier: list[str] = [element_id]
@@ -269,14 +277,21 @@ class SearchService:
         self,
         model: Model,
         rel_filter: set[str] | None,
+        direction: str = "both",
     ) -> dict[str, list[tuple[Any, str]]]:
-        """Build a bidirectional adjacency list of (relationship, neighbor)."""
+        """Build the adjacency list of (relationship, neighbor) for a direction.
+
+        ``out`` follows source -> target only, ``in`` follows target -> source
+        only, ``both`` indexes both directions.
+        """
         adjacency: dict[str, list[tuple[Any, str]]] = {}
         for rel in model.relationships.values():
             if rel_filter is not None and rel.type.lower() not in rel_filter:
                 continue
-            adjacency.setdefault(rel.source, []).append((rel, rel.target))
-            adjacency.setdefault(rel.target, []).append((rel, rel.source))
+            if direction in ("out", "both"):
+                adjacency.setdefault(rel.source, []).append((rel, rel.target))
+            if direction in ("in", "both"):
+                adjacency.setdefault(rel.target, []).append((rel, rel.source))
         return adjacency
 
     def _folder_element_ids(self, model: Model, folder_id: str) -> set[str]:

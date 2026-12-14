@@ -230,4 +230,12 @@ def _ensure_unique_ids(model: Model) -> list[str]:
         for element in model.elements.values():
             if element.folder_id is not None:
                 element.folder_id = id_map.get(element.folder_id, element.folder_id)
+
+    # Re-key every mapping by the (possibly renamed) entity id so the
+    # dictionary keys and the entity ids never drift apart: without this,
+    # a renamed element keeps its stale dictionary key and lookups by id
+    # fail (or return the wrong entity).
+    model.elements = {element.id: element for element in model.elements.values()}
+    model.relationships = {rel.id: rel for rel in model.relationships.values()}
+    model.folders = {folder.id: folder for folder in model.folders.values()}
     return warnings

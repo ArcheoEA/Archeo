@@ -111,15 +111,19 @@ class ASGIClient:
         full_path = path
         if query:
             full_path = f"{path}?{query}"
+        # The ASGI scope 'path' must contain the *route* only: the query
+        # string lives in scope['query_string']. Putting the query into
+        # 'path' makes every router fail to match (404 on ?q=... requests).
+        route_path, _, query_string = full_path.partition("?")
         scope = {
             "type": "http",
             "asgi": {"version": "3.0", "spec_version": "2.3"},
             "http_version": "1.1",
             "method": method.upper(),
             "scheme": "http",
-            "path": full_path,
-            "raw_path": full_path.encode("utf-8"),
-            "query_string": (full_path.split("?", 1)[1] if "?" in full_path else "").encode("utf-8"),
+            "path": route_path,
+            "raw_path": route_path.encode("utf-8"),
+            "query_string": query_string.encode("utf-8"),
             "headers": [
                 (key.lower().encode("latin-1"), value.encode("latin-1"))
                 for key, value in (headers or {}).items()
@@ -135,9 +139,10 @@ class ASGIClient:
             if not state["body_sent"]:
                 state["body_sent"] = True
                 return {"type": "http.request", "body": body or b"", "more_body": False}
-            # The application must not call receive() again after the body
-            # has been fully sent; fail fast instead of hanging.
-            raise RuntimeError("ASGI receive() called after the request body was sent.")
+            # The request body has been fully sent: any further receive()
+            # call signals the end of the stream (e.g. Starlette's
+            # FileResponse polls receive() for an http.disconnect message).
+            return {"type": "http.disconnect"}
 
         async def send(message: dict[str, Any]) -> None:
             if message["type"] == "http.response.start":

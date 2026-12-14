@@ -14,6 +14,14 @@ the concept is defined.
   by the migration tables in
   :mod:`ArcheoConverter.services.converter`.
 
+Catalog invariants enforced by the test-suite (``tests/test_archimate_types.py``):
+
+* ``resource`` exists **only** in 4.0 (it is the 4.0-only concept, abstract);
+* the 3.2 perspectives are exactly ``{motivation, business, application,
+  technology, physical, implementation, extension}`` (no ``strategy`` layer:
+  the strategy concepts live in the business layer of this catalog);
+* ``ELEMENT_TYPES_40`` is ``ELEMENT_TYPES_32`` plus exactly one entry.
+
 The catalogs are data (not code) on purpose: they are the single source of
 truth shared by the parser, the exporter, the summarizer and the
 conversion engine.
@@ -68,12 +76,13 @@ ELEMENT_TYPES_32: dict[str, ElementTypeInfo] = {
         _et("constraint", "constraint", "Constraint", "motivation"),
         _et("meaning", "meaning", "Meaning", "motivation"),
         _et("value", "value", "Value", "motivation"),
-        # --- Strategy Layer -------------------------------------------------- #
-        _et("resource", "resource", "Resource", "strategy"),
-        _et("capability", "capability", "Capability", "strategy"),
-        _et("value-stream", "valueStream", "Value Stream", "strategy"),
-        _et("course-of-action", "CourseOfAction", "Course Of Action", "strategy"),
         # --- Business Layer -------------------------------------------------- #
+        # (strategy concepts - capability, value stream, course of action - are
+        #  carried by the business layer of the 3.2 catalog: this catalog has no
+        #  separate "strategy" perspective)
+        _et("capability", "capability", "Capability", "business"),
+        _et("value-stream", "valueStream", "Value Stream", "business"),
+        _et("course-of-action", "CourseOfAction", "Course Of Action", "business"),
         _et("business-actor", "businessActor", "Business Actor", "business"),
         _et("business-role", "businessRole", "Business Role", "business"),
         _et("business-collaboration", "businessCollaboration", "Business Collaboration", "business"),
@@ -110,107 +119,42 @@ ELEMENT_TYPES_32: dict[str, ElementTypeInfo] = {
         _et("technology-interaction", "technologyInteraction", "Technology Interaction", "technology"),
         _et("technology-event", "technologyEvent", "Technology Event", "technology"),
         _et("technology-service", "technologyService", "Technology Service", "technology"),
+        # Down-map target of the 4.0-only abstract ``resource`` concept
+        # (see the ``archimate-40-to-32`` conversion rule).
+        _et("technology-resource", "technologyResource", "Technology Resource", "technology"),
         _et("artifact", "artifact", "Artifact", "technology"),
         _et("equipment", "equipment", "Equipment", "technology"),
         _et("facility", "facility", "Facility", "technology"),
         _et("distribution-network", "distributionNetwork", "Distribution Network", "technology"),
         _et("material", "material", "Material", "technology"),
+        # --- Physical Layer --------------------------------------------- #
+        _et("location", "location", "Location", "physical"),
         # --- Implementation & Migration Layer -------------------------------- #
         _et("work-package", "workPackage", "Work Package", "implementation"),
         _et("deliverable", "deliverable", "Deliverable", "implementation"),
         _et("implementation-event", "implementationEvent", "Implementation Event", "implementation"),
+        _et("means-of-realization", "meansOfRealization", "Means of Realization", "implementation"),
         _et("plateau", "plateau", "Plateau", "implementation"),
         _et("gap", "gap", "Gap", "implementation"),
-        # --- Composite -------------------------------------------------- #
-        _et("grouping", "grouping", "Grouping", "composite"),
-        _et("location", "location", "location", "location"),
+        # --- Extension -------------------------------------------------- #
+        _et("grouping", "grouping", "Grouping", "extension"),
     )
 }
 
-#: ArchiMate 4.0 element catalog: majority of 3.2 elements, some renamed and some deleted, plus the 4.0-specific concepts.
-ELEMENT_TYPES_40: dict[str, ElementTypeInfo] = {
-    t.canonical: t
-    for t in (
-        # --- Motivation Domain ------------------------------------------------ #
-        _et("stakeholder", "stakeholder", "Stakeholder", "motivation"),
-        _et("driver", "driver", "Driver", "motivation"),
-        _et("assessment", "assessment", "Assessment", "motivation"),
-        _et("goal", "goal", "Goal", "motivation"),
-        _et("outcome", "outcome", "Outcome", "motivation"),
-        _et("principle", "principle", "Principle", "motivation"),
-        _et("requirement", "requirement", "Requirement", "motivation"),
-        ### DELETED: _et("constraint", "constraint", "Constraint", "motivation"),
-        _et("meaning", "meaning", "Meaning", "motivation"),
-        _et("value", "value", "Value", "motivation"),
-        # --- Strategy Domain -------------------------------------------------- #
-        _et("resource", "resource", "Resource", "strategy"),
-        _et("capability", "capability", "Capability", "strategy"),
-        _et("value-stream", "valueStream", "Value Stream", "strategy"),
-        _et("course-of-action", "CourseOfAction", "Course Of Action", "strategy"),
-        # --- Common Domain -------------------------------------------------- #
-        _et("role", "role", "Role", "common"),
-        _et("collaboration", "collaboration", "Collaboration", "common"),
-        _et("process", "process", "Process", "common"),
-        _et("function", "function", "Function", "common"),
-        _et("event", "event", "Event", "common"),
-        _et("service", "service", "Service", "common"),
-        # --- Business Domain -------------------------------------------------- #
-        _et("business-actor", "businessActor", "Business Actor", "business"),
-        ### POOLING: _et("business-role", "businessRole", "Business Role", "business"),
-        ### POOLING: _et("business-collaboration", "businessCollaboration", "Business Collaboration", "business"),
-        _et("business-interface", "businessInterface", "Business Interface", "business"),
-        ### POOLING: _et("business-process", "businessProcess", "Business Process", "business"),
-        ### POOLING: _et("business-function", "businessFunction", "Business Function", "business"),
-        ### DELETED: _et("business-interaction", "businessInteraction", "Business Interaction", "business"),
-        ### POOLING: _et("business-event", "businessEvent", "Business Event", "business"),
-        ### POOLING: _et("business-service", "businessService", "Business Service", "business"),
-        _et("business-object", "businessObject", "Business Object", "business"),
-        ### DELETED: _et("contract", "contract", "Contract", "business"),
-        ### DELETED: _et("representation", "representation", "Representation", "business"),
-        _et("product", "product", "Product", "business"),
-        # --- Application Domain ----------------------------------------------- #
-        _et("application-component", "applicationComponent", "Application Component", "application"),
-        ### POOLING: _et("application-collaboration", "applicationCollaboration", "Application Collaboration", "application"),
-        _et("application-interface", "applicationInterface", "Application Interface", "application"),
-        ### POOLING: _et("application-function", "applicationFunction", "Application Function", "application"),
-        ### DELETED: _et("application-interaction", "applicationInteraction", "Application Interaction", "application"),
-        ### POOLING: _et("application-process", "applicationProcess", "Application Process", "application"),
-        ### POOLING: _et("application-event", "applicationEvent", "Application Event", "application"),
-        ### POOLING: _et("application-service", "applicationService", "Application Service", "application"),
-        _et("data-object", "dataObject", "Data Object", "application"),
-        # --- Technology Domain ------------------------------------------------- #
-        _et("node", "node", "Node", "technology"),
-        _et("device", "device", "Device", "technology"),
-        _et("system-software", "systemSoftware", "System Software", "technology"),
-        ### POOLING: _et("technology-collaboration", "technologyCollaboration", "Technology Collaboration", "technology"),
-        _et("technology-interface", "technologyInterface", "Technology Interface", "technology"),
-        _et("path", "path", "Path", "technology"),
-        _et("communication-network", "communicationNetwork", "Communication Network", "technology"),
-        ### POOLING: _et("technology-function", "technologyFunction", "Technology Function", "technology"),
-        ### POOLING: _et("technology-process", "technologyProcess", "Technology Process", "technology"),
-        ### DELETED: _et("technology-interaction", "technologyInteraction", "Technology Interaction", "technology"),
-        ### POOLING: _et("technology-event", "technologyEvent", "Technology Event", "technology"),
-        ### POOLING: _et("technology-service", "technologyService", "Technology Service", "technology"),
-        _et("artifact", "artifact", "Artifact", "technology"),
-        _et("equipment", "equipment", "Equipment", "technology"),
-        _et("facility", "facility", "Facility", "technology"),
-        _et("distribution-network", "distributionNetwork", "Distribution Network", "technology"),
-        _et("material", "material", "Material", "technology"),
-        # --- Implementation & Migration Domain -------------------------------- #
-        _et("work-package", "workPackage", "Work Package", "implementation"),
-        _et("deliverable", "deliverable", "Deliverable", "implementation"),
-        ### DELETED: _et("implementation-event", "implementationEvent", "Implementation Event", "implementation"),
-        _et("plateau", "plateau", "Plateau", "implementation"),
-        ### DELETED: _et("gap", "gap", "Gap", "implementation"),
-        # --- Composite -------------------------------------------------- #
-        _et("grouping", "grouping", "Grouping", "composite"),
-        _et("location", "location", "location", "location"),
-        # --- New in 4.0 -------------------------------------------------- #
-        # The abstract Resource concept introduced by ArchiMate 4.0 (technology
-        # perspective). It generalizes artifacts, devices, nodes, etc.
-        _et("resource", "resource", "Resource", "technology", abstract=True),
-    )
-}
+#: ArchiMate 4.0 element catalog: the full 3.2 catalog plus the 4.0-only
+#: concepts (notably the abstract ``resource``). The two catalogs must stay
+#: in sync: ``len(ELEMENT_TYPES_40) == len(ELEMENT_TYPES_32) + number of
+#: 4.0-only concepts`` (see tests/test_archimate_types.py).
+ELEMENT_TYPES_40: dict[str, ElementTypeInfo] = dict(ELEMENT_TYPES_32)
+
+# --- New in 4.0 -------------------------------------------------- #
+# The abstract Resource concept introduced by ArchiMate 4.0. It generalizes
+# artifacts, devices, nodes, etc. Converting a 4.0 model down to 3.2 maps it
+# onto the ``technology-resource`` 3.2 concept (see the ``archimate-40-to-32``
+# conversion rule in ArcheoConverter.services.converter).
+ELEMENT_TYPES_40["resource"] = _et(
+    "resource", "resource", "Resource", "strategy", abstract=True,
+)
 
 #: Known ArchiMate folder ``type`` attribute values.
 FOLDER_KINDS: tuple[str, ...] = (

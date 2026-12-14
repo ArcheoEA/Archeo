@@ -18,7 +18,11 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 
-from ArcheoConverter.exceptions import UnsupportedFormalismError, UnsupportedVersionError
+from ArcheoConverter.exceptions import (
+    ModelImportError,
+    UnsupportedFormalismError,
+    UnsupportedVersionError,
+)
 from ArcheoConverter.formalisms.archimate.parser import ArchiMateHandler
 from ArcheoConverter.formalisms.base import FormalismHandler
 from ArcheoConverter.formalisms.bpmn.parser import BpmnHandler
@@ -155,6 +159,11 @@ class FormalismRegistry:
             detected = entry.handler.detect(content, filename)
             if detected is not None:
                 return formalism, detected
+        # No handler claimed the payload. When it looks like XML but is
+        # malformed, this is an import error (HTTP 422), not an unsupported
+        # formalism (HTTP 415): the payload *could* have been valid.
+        if content.lstrip()[:1] == b"<":
+            FormalismHandler.parse_xml(content, context=filename or "content")
         raise UnsupportedFormalismError(
             "Unable to detect the formalism of the submitted content.",
             details=[

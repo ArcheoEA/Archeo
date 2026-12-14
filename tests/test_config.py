@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from ArcheoConverter.config import load_config
+from ArcheoConverter.config import AppConfig, load_config
 from ArcheoConverter.exceptions import ConfigError
 
 
