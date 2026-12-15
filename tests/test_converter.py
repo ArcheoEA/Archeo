@@ -4,16 +4,16 @@ from __future__ import annotations
 
 import pytest
 
-from ArcheoConverter.core.repository import ModelRepository
-from ArcheoConverter.exceptions import ConversionError
-from ArcheoConverter.formalisms.registry import default_registry
-from ArcheoConverter.services.converter import (
+from ArcheoEA.core.repository import ModelRepository
+from ArcheoEA.exceptions import ConversionError
+from ArcheoEA.formalisms.registry import default_registry
+from ArcheoEA.services.converter import (
     ConversionRule,
     ConversionRuleRegistry,
     ConversionService,
     build_builtin_rules,
 )
-from ArcheoConverter.services.importer import ImportService
+from ArcheoEA.services.importer import ImportService
 
 
 @pytest.fixture()
@@ -96,7 +96,7 @@ def test_convert_40_to_32_maps_resource(service, model_40):
 
 def _archimate_32_types() -> set:
     """The canonical type names of the ArchiMate 3.2 catalog."""
-    from ArcheoConverter.formalisms.archimate import types as at
+    from ArcheoEA.formalisms.archimate import types as at
 
     return set(at.ELEMENT_TYPES_32)
 

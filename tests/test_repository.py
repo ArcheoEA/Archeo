@@ -1,12 +1,12 @@
-"""Tests for :mod:`ArcheoConverter.core.repository` (in-memory repository)."""
+"""Tests for :mod:`~?ArcheoEA.core.repository` (in-memory repository)."""
 
 from __future__ import annotations
 
 import pytest
 
-from ArcheoConverter.core.models import Model, ModelElement, ModelMetadata
-from ArcheoConverter.core.repository import ModelRepository, ReportStore, estimate_bytes
-from ArcheoConverter.exceptions import (
+from ArcheoEA.core.models import Model, ModelElement, ModelMetadata
+from ArcheoEA.core.repository import ModelRepository, ReportStore, estimate_bytes
+from ArcheoEA.exceptions import (
     ModelAlreadyExistsError,
     ModelNotFoundError,
     ReportNotFoundError,

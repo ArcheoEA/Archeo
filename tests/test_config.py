@@ -1,4 +1,4 @@
-"""Tests for :mod:`ArcheoConverter.config` (layered configuration)."""
+"""Tests for :mod:`~?ArcheoEA.config` (layered configuration)."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from ArcheoConverter.config import AppConfig, load_config
-from ArcheoConverter.exceptions import ConfigError
+from ArcheoEA.config import AppConfig, load_config
+from ArcheoEA.exceptions import ConfigError
 
 
 def test_defaults_when_no_source(tmp_path, monkeypatch):

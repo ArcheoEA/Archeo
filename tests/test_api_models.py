@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from ArcheoConverter.api.routers.models import router  # noqa: F401 - import check
+from ArcheoEA.api.routers.models import router  # noqa: F401 - import check
 
 
 @pytest.fixture()

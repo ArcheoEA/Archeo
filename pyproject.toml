@@ -1,6 +1,6 @@
 [project]
 name = "ArcheoEA"
-version = "0.0.1"
+dynamic = ["version"]
 authors = [
   { name="Maxime TOLEDANO", email="toledano.maxime@free.fr" },
 ]
@@ -10,6 +10,7 @@ requires-python = ">=3.15"
 classifiers = [
   "Programming Language :: Python :: 3",
   "Operating System :: OS Independent",
+  "Typing :: Typed",
 ]
 license = "MIT"
 license-files = ["LICEN[CS]E*"]
@@ -29,17 +30,48 @@ dev = [
 Homepage = "https://github.com/ArcheoEA/Archeo"
 
 [project.scripts]
-acheoconverter = "ArcheoConverter.__main__:main"
+archeoconverter = "ArcheoEA.__main__:main"
 
+# ---------------------------------------------------------------------------
+# Build back-end : Hatchling (PEP 517/518/621)
+# ---------------------------------------------------------------------------
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+# Version unique et vraie du projet : ArcheoEA.__init__.__version__
+[tool.hatch.version]
+path = "src/ArcheoEA/__init__.py"
 
-[tool.setuptools.package-data]
-ArcheoConverter = ["ui/*.html", "ui/*.js", "ui/*.css"]
+# Wheel : le package importable est ArcheoEA (layout src/).
+# Déclaration explicite : nom du package = nom de la distribution,
+# mais la casse diffère ("ArcheoEA" vs normalisé "archeoea") ; on
+# verrouille ainsi la sélection de fichiers, indépendamment de la
+# casse du système de fichiers.
+[tool.hatch.build.targets.wheel]
+packages = ["src/ArcheoEA"]
+
+# sdist : artefacts volontairement limités au code source, aux tests,
+# à la configuration d'exemple et à la documentation de première main.
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src/ArcheoEA",
+  "/tests",
+  "/config",
+  "/docs",
+  "/README.md",
+  "/README.fr.md",
+  "/LICENSE",
+]
+
+# Environnement Hatch par défaut : `hatch run test` exécute la suite.
+[tool.hatch.envs.default]
+dependencies = [
+  "pytest>=8.0",
+]
+
+[tool.hatch.envs.default.scripts]
+test = "pytest {args}"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

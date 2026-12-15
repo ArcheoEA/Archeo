@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from ArcheoConverter.exceptions import ModelImportError
-from ArcheoConverter.formalisms.uml.mapper import (
+from ArcheoEA.exceptions import ModelImportError
+from ArcheoEA.formalisms.uml.mapper import (
     DEFAULT_UML_ELEMENT_MAP,
     DEFAULT_UML_RELATIONSHIP_MAP,
 )
-from ArcheoConverter.formalisms.uml.parser import UmlHandler
-from ArcheoConverter.formalisms.xmi import parse_xmi
+from ArcheoEA.formalisms.uml.parser import UmlHandler
+from ArcheoEA.formalisms.xmi import parse_xmi
 
 
 @pytest.fixture()

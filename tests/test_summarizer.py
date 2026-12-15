@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from ArcheoConverter.core.models import (
+from ArcheoEA.core.models import (
     Model,
     ModelElement,
     ModelFolder,
     ModelMetadata,
     ModelRelationship,
 )
-from ArcheoConverter.services.comparator import ComparatorService
-from ArcheoConverter.services.summarizer import SummarizerService
+from ArcheoEA.services.comparator import ComparatorService
+from ArcheoEA.services.summarizer import SummarizerService
 
 
 def _model() -> Model:

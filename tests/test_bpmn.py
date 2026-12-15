@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from ArcheoConverter.exceptions import ModelImportError
-from ArcheoConverter.formalisms.bpmn.mapper import (
+from ArcheoEA.exceptions import ModelImportError
+from ArcheoEA.formalisms.bpmn.mapper import (
     DEFAULT_BPMN_ELEMENT_MAP,
     DEFAULT_BPMN_RELATIONSHIP_MAP,
 )
-from ArcheoConverter.formalisms.bpmn.parser import BpmnHandler
-from ArcheoConverter.formalisms.registry import default_registry
+from ArcheoEA.formalisms.bpmn.parser import BpmnHandler
+from ArcheoEA.formalisms.registry import default_registry
 
 
 @pytest.fixture()

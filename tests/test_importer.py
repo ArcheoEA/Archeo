@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import pytest
 
-from ArcheoConverter.core.repository import ModelRepository
-from ArcheoConverter.exceptions import (
+from ArcheoEA.core.repository import ModelRepository
+from ArcheoEA.exceptions import (
     ModelAlreadyExistsError,
     ModelImportError,
     PayloadTooLargeError,
     UnsupportedFormalismError,
     UnsupportedVersionError,
 )
-from ArcheoConverter.formalisms.registry import default_registry
-from ArcheoConverter.services.importer import ImportService, _ensure_unique_ids
-from ArcheoConverter.core.models import Model, ModelElement, ModelRelationship
+from ArcheoEA.formalisms.registry import default_registry
+from ArcheoEA.services.importer import ImportService, _ensure_unique_ids
+from ArcheoEA.core.models import Model, ModelElement, ModelRelationship
 
 
 @pytest.fixture()

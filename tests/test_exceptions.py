@@ -1,8 +1,8 @@
-"""Tests for :mod:`ArcheoConverter.exceptions` (error hierarchy + payloads)."""
+"""Tests for :mod:`~?ArcheoEA.exceptions` (error hierarchy + payloads)."""
 
 from __future__ import annotations
 
-from ArcheoConverter.exceptions import (
+from ArcheoEA.exceptions import (
     ArcheoConverterError,
     ComparisonError,
     ConversionError,

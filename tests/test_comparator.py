@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from ArcheoConverter.core.models import (
+from ArcheoEA.core.models import (
     Model,
     ModelElement,
     ModelFolder,
     ModelMetadata,
     ModelRelationship,
 )
-from ArcheoConverter.exceptions import ComparisonError
-from ArcheoConverter.services.comparator import ComparatorService
+from ArcheoEA.exceptions import ComparisonError
+from ArcheoEA.services.comparator import ComparatorService
 
 
 def _model_a() -> Model:

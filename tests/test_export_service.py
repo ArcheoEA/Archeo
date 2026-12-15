@@ -6,12 +6,12 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from ArcheoConverter.core.repository import ModelRepository
-from ArcheoConverter.exceptions import ExportError
-from ArcheoConverter.formalisms.registry import default_registry
-from ArcheoConverter.services.converter import ConversionRuleRegistry, ConversionService, build_builtin_rules
-from ArcheoConverter.services.exporter import ExportRequest, ExportService
-from ArcheoConverter.services.importer import ImportService
+from ArcheoEA.core.repository import ModelRepository
+from ArcheoEA.exceptions import ExportError
+from ArcheoEA.formalisms.registry import default_registry
+from ArcheoEA.services.converter import ConversionRuleRegistry, ConversionService, build_builtin_rules
+from ArcheoEA.services.exporter import ExportRequest, ExportService
+from ArcheoEA.services.importer import ImportService
 
 
 @pytest.fixture()

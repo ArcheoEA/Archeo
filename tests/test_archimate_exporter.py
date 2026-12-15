@@ -6,15 +6,15 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from ArcheoConverter.core.repository import ModelRepository
-from ArcheoConverter.exceptions import ExportError
-from ArcheoConverter.formalisms.archimate.exporter import (
+from ArcheoEA.core.repository import ModelRepository
+from ArcheoEA.exceptions import ExportError
+from ArcheoEA.formalisms.archimate.exporter import (
     ArchiMateExporter,
     ExportSelection,
     folder_has_content,
 )
-from ArcheoConverter.formalisms.registry import default_registry
-from ArcheoConverter.services.importer import ImportService
+from ArcheoEA.formalisms.registry import default_registry
+from ArcheoEA.services.importer import ImportService
 
 
 @pytest.fixture()

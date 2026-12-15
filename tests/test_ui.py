@@ -37,8 +37,8 @@ def test_ui_path_traversal_blocked(client):
 
 def test_ui_disabled_returns_404():
     """With ui_enabled=false the UI routes return 404."""
-    from ArcheoConverter.application import create_app
-    from ArcheoConverter.config import AppConfig
+    from ArcheoEA.application import create_app
+    from ArcheoEA.config import AppConfig
     from asgi_client import ASGIClient
 
     config = AppConfig()

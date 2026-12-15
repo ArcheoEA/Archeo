@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from ArcheoConverter.exceptions import ModelImportError, UnsupportedFormalismError
-from ArcheoConverter.formalisms.archimate.parser import ArchiMateHandler
-from ArcheoConverter.formalisms.registry import default_registry
+from ArcheoEA.exceptions import ModelImportError, UnsupportedFormalismError
+from ArcheoEA.formalisms.archimate.parser import ArchiMateHandler
+from ArcheoEA.formalisms.registry import default_registry
 
 
 @pytest.fixture()

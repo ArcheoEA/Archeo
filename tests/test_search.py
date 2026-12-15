@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from ArcheoConverter.core.models import (
+from ArcheoEA.core.models import (
     Model,
     ModelElement,
     ModelFolder,
     ModelMetadata,
     ModelRelationship,
 )
-from ArcheoConverter.exceptions import GraphTooLargeError, ModelNotFoundError
-from ArcheoConverter.services.search import SearchService
+from ArcheoEA.exceptions import GraphTooLargeError, ModelNotFoundError
+from ArcheoEA.services.search import SearchService
 
 
 def _big_model() -> Model:

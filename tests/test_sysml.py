@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from ArcheoConverter.exceptions import ModelImportError
-from ArcheoConverter.formalisms.sysml.mapper import (
+from ArcheoEA.exceptions import ModelImportError
+from ArcheoEA.formalisms.sysml.mapper import (
     DEFAULT_SYSML_ELEMENT_MAP,
     DEFAULT_SYSML_RELATIONSHIP_MAP,
 )
-from ArcheoConverter.formalisms.sysml.parser import SysmlHandler
-from ArcheoConverter.formalisms.uml.parser import UmlHandler
-from ArcheoConverter.formalisms.registry import default_registry
+from ArcheoEA.formalisms.sysml.parser import SysmlHandler
+from ArcheoEA.formalisms.uml.parser import UmlHandler
+from ArcheoEA.formalisms.registry import default_registry
 
 
 @pytest.fixture()
