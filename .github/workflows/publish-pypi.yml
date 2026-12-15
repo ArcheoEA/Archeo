@@ -1,0 +1,130 @@
+# ===========================================================================
+# Publication du package ArcheoEA vers PyPI
+#
+# Déclenchement :
+#   * publication d'une GitHub Release (tag "vX.Y.Z")  -> workflow nominal ;
+#   * déclenchement manuel (workflow_dispatch)          -> rejouer/déboguer.
+#
+# Sécurité : PyPI "trusted publishing" (OIDC GitHub <-> PyPI).
+#   Aucune valeur permanente n'est conservée côté GitHub : le job "publish"
+#   obtient un jeton OIDC éphémère que PyPI échange contre une autorisation
+#   de publication limitée au projet ArcheoEA.
+#
+# Pré-requis côté PyPI (configuré une seule fois) :
+#   https://pypi.org/manage/project/ArcheoEA/settings/publisher/
+#     Publisher type : GitHub Actions
+#     Owner          : ArcheoEA
+#     Repository     : Archeo
+#     Workflow       : publish-pypi.yml
+#     Environment    : pypi
+# ===========================================================================
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+# Une seule exécution par ref à la fois (pas d'annulation : on ne perd pas
+# une publication en cours).
+concurrency:
+  group: publish-pypi-${{ github.ref }}
+  cancel-in-progress: false
+
+# Permissions minimales : lecture seule par défaut ; seul le job "publish"
+# reçoit la permission requise par le trusted publishing.
+permissions: read-all
+
+env:
+  PYTHON_VERSION_BUILD: "3.13"   # version minimale supportée (requires-python)
+
+jobs:
+  # -------------------------------------------------------------------------
+  # 1. Garde-fou : la suite de tests passe sur toute la plage déclarée.
+  # -------------------------------------------------------------------------
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Installer le package et ses dépendances de développement
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Exécuter la suite de tests
+        run: python -m pytest
+
+  # -------------------------------------------------------------------------
+  # 2. Construction des artefacts (sdist + wheel) et contrôle de cohérence.
+  # -------------------------------------------------------------------------
+  build:
+    name: Build sdist + wheel
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION_BUILD }}
+      - name: Installer la chaîne de construction
+        run: python -m pip install --upgrade build twine
+      - name: Cohérence tag GitHub == version du package
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          pkg_version="$(python -c "import re,pathlib; print(re.search(r'^__version__ = \"([^\"]+)\"', pathlib.Path('src/ArcheoEA/__init__.py').read_text(encoding='utf-8'), re.M).group(1))")"
+          echo "tag=${tag_version} package=${pkg_version}"
+          test "${tag_version}" = "${pkg_version}" || {
+            echo "::error::Le tag ${GITHUB_REF_NAME} ne correspond pas à la version du package (${pkg_version})."
+            exit 1
+          }
+      - name: Construire l'sdist et le wheel (Hatchling, PEP 517)
+        run: python -m build
+      - name: Vérifier les métadonnées (twine check --strict)
+        run: python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  # -------------------------------------------------------------------------
+  # 3. Publication vers PyPI (trusted publishing, OIDC).
+  # -------------------------------------------------------------------------
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/ArcheoEA/
+    permissions:
+      contents: read
+      id-token: write   # requis par le trusted publishing (OIDC)
+    steps:
+      - name: Récupérer les artefacts construits
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      # --- Rehearsal possible sur TestPyPI : décommenter le step ci-dessous
+      #     et commenter "Publier vers PyPI".
+      # - name: Publier vers TestPyPI
+      #   uses: pypa/gh-action-pypi-publish@release/v1
+      #   with:
+      #     repository-url: https://test.pypi.org/legacy/
+      #     skip-existing: true
+
+      - name: Publier vers PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        # Pas de champ d'identification : le jeton OIDC du trusted publishing
+        # suffit. PyPI refuse la républication d'une version déjà présente :
+        # la publication est donc idempotente par construction.
