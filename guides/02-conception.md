@@ -6,17 +6,17 @@ ArcheoConverter suit une architecture **en couches** avec *src layout* :
 
 ```
 ui/ (HTML+JS+CSS statiques)
-        │ HTTP/JSON
+      │  HTTP/JSON
 api/ ── FastAPI routers (meta, models, convert, compare, admin, ui)
-        │ Depends(get_state) → AppState
-application.py ── factory create_app()/build_state() (DI manuelle, state partagé)
-        │
+      │  Depends(get_state) → AppState
+application.py ── factory create_app()/build_state()
+      |  (DI manuelle, state partagé)
 services/ ── ImportService, SearchService, ConversionService,
-        │     ComparatorService, SummarizerService, ExportService
+      │  ComparatorService, SummarizerService, ExportService
 formalisms/ ── FormalismHandler (ABC) + registre extensible
-        │        archimate/ (types, parser, exporter), bpmn/, uml/, sysml/, xmi.py
+      │  archimate/ (types, parser, exporter), bpmn/, uml/, sysml/, xmi.py
 core/ ── Model, ModelElement, ModelRelationship, ModelFolder, ModelMetadata
-         (Pydantic) + ModelRepository / ReportStore (thread-safe, en mémoire)
+      |  (Pydantic) + ModelRepository / ReportStore (thread-safe, en mémoire)
 config.py / exceptions.py / logging_config.py (transverse)
 ```
 

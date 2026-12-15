@@ -227,6 +227,7 @@ __marimo__/
 .matplotlib/
 .pipTMP/
 .pylibs/
+.unsloth-packages/
 .Wheels/
 pytest*.txt
 spec_v2.txt

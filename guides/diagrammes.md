@@ -225,7 +225,7 @@ sequenceDiagram
     participant API as Router /api/v1/models
     participant IMP as ImportService
     participant REG as FormalismRegistry
-    participant H as Handler (archimate/bpmn/uml/sysml)
+    participant HDL as Handler (archimate/bpmn/uml/sysml)
     participant REPO as ModelRepository
 
     C->>API: POST multipart (file, model_id?, formalism?, version?)
@@ -235,11 +235,11 @@ sequenceDiagram
         IMP->>REG: default_version(formalism)
     else détection
         IMP->>REG: detect(content, filename)
-        REG->>H: detect() (bpmn/uml/sysml d'abord, archimate en dernier)
-        REG-->>IMP: (formalism, version) ; XML malformé -> ModelImportError 422
+        REG->>HDL: detect() - (bpmn/uml/sysml d'abord, archimate en dernier)
+        REG-->>IMP: (formalism, version) - XML malformé -> ModelImportError 422
     end
-    IMP->>H: parse(content, filename, version, name, model_id)
-    H-->>IMP: ParsedModel (éléments/relations/dossiers natifs)
+    IMP->>HDL: parse(content, filename, version, name, model_id)
+    HDL-->>IMP: ParsedModel (éléments/relations/dossiers natifs)
     IMP->>IMP: to_model() -> Model canonique
     IMP->>IMP: _ensure_unique_ids() (re-keying des dicts)
     IMP->>IMP: _finalize() (liens dossiers, dangling -> warnings)
@@ -313,9 +313,3 @@ erDiagram
         list relationship_ids
     }
 ```
-
-## 6. PNG générés
-
-* `diagrams/classes.png` — vue classes (noyau/services/formalismes).
-* `diagrams/architecture.png` — architecture en couches.
-* `diagrams/data_structures.png` — structures de données et relations.
